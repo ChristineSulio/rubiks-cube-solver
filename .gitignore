@@ -1,0 +1,13 @@
+/ref
+
+# Secrets (API keys)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Run transcripts / logs (keep curated demo logs in demo/ instead)
+logs/
