@@ -1,12 +1,22 @@
-Last updated: November 28, 2026
+Last updated: December 2, 2026
 
-# Rubik's Cube Solver: Day-by-Day Plan (Nov 26 to Dec 8, 2026)
+# Rubik's Cube Solver: Catch-Up Plan (Dec 2 to Dec 8, 2026)
 
-## Where you are now (Sat Nov 28)
-- ✅ **Done:** SWI-Prolog 11.0.1 + PySwip installed and tested; `README.md` setup section written; LLM provider chosen (**Gemini free tier**).
-- ⏭️ **Next:** cube notation + piece basics (~45 min) → `cube.pl` (the moves).
-- ⚠️ **Behind by ~1.5 days** (cube basics and the beginner method weren't done Thu/Fri). The catch-up schedule below
-  shifts that work later and uses up the Dec 5 buffer day, so Flask is the first thing to drop.
+## Where you are now (Wed Dec 2)
+- ✅ **Done:** SWI-Prolog 11.0.1 + PySwip installed and tested; README setup section; LLM provider chosen (**Gemini free tier**);
+  cube basics in the simulator; `docs/sticker-map.md` (sticker numbering).
+- ⏭️ **Next:** `prolog/cube.pl` (the moves), as a guided walkthrough (see "How we work" below).
+- ⚠️ **About 3 days behind** the previous schedule, with 6 days until the presentation. This plan replaces those dates.
+  There is **no spare day left**, so use the **cut list** if a day slips. Don't push everything later.
+- **Time needed:** about 5–6 hrs a day this week.
+
+## How we work on the code (guided walkthrough)
+1. I explain **one** step: its goal, hints or questions to think about, and how to check it.
+2. You write the code and run the check in `swipl` or Python.
+3. You show me your code or the error. I say what's right and what's wrong and *why*, without writing the fix.
+4. You get a direct answer only if you ask for one or you're stuck after trying.
+5. Move to the next step only when the current one works.
+If a day is running out, you can choose to ask for more direct help on that piece.
 
 ## Context
 CPSC 583 individual project (see `ref/proposal.md`, `ref/project-requirements.pdf`, `docs/llm-design-notes.md`).
@@ -14,13 +24,11 @@ The system uses **Prolog** to represent the cube state, the legal moves and a go
 beginner-method stage. An **LLM** proposes moves for one stage at a time. Prolog checks those
 moves and sends feedback until the stage is solved.
 
-- **Presentation + demo:** Tue Dec 8 (about 10 min). **Final submission:** Dec 18 (slides + commented code).
-- **Your target:** feature-complete by **Fri Dec 4**. Sat Dec 5 is now catch-up time. Dec 6–7 are for slides, rehearsal and demo prep.
+- **Presentation + demo:** Tue Dec 8 (about 10 min). **Final submission:** Fri Dec 18 (slides + commented code).
+- **Feature freeze:** end of **Sun Dec 6**. Mon Dec 7 is for slides, the backup video and rehearsal.
 - **Grading rubric:** proposal **2**, domain knowledge depth **8**, correctness **4**, presentation **3**, style **3**.
   Most of the points come from how much cube knowledge lives in Prolog: stage goals, explanations of what is wrong, and the algorithm library.
 - **Project question** (from the design notes): *can a formal knowledge base (Prolog) make an unreliable LLM trustworthy?*
-  The hint-level experiment measures exactly that.
-- Assumed time: about 3–4 hrs on weekdays and 5–6 hrs on weekends.
 
 ## Target architecture (what you're building)
 ```
@@ -29,212 +37,181 @@ rubiks-cube-solver/
     cube.pl        % state representation + 18 moves (U,U',U2,...)
     stages.pl      % 7 stage goal predicates, current_stage/2, diagnostics
     algorithms.pl  % beginner-method algorithm library + case recognition (knowledge depth)
-    verify.pl      % apply_moves/3, verify_stage/4 -> ok | fail(Reasons)
+    verify.pl      % verify_stage/4 -> ok | fail(Reasons), including the stage 7 exception
   src/
     prolog_bridge.py  % PySwip wrapper
-    cube_display.py   % colored text net of the cube
+    cube_display.py   % plain-text net of the cube (colors are on the cut list)
     scramble.py       % random legal scrambles
     llm_client.py     % Gemini call (via the openai package; URL/key/model read from .env) + move validation
-    solver.py         % stage loop: ask LLM -> verify -> feedback -> retry; --hint-level 0-3
+    solver.py         % stage loop: ask LLM -> verify -> feedback -> retry -> fallback; --hint-level, --replay
     main.py           % CLI entry point
-  tests/              % move + stage-goal tests (moves cross-checked against a Python cube library)
+  tests/              % move + stage-goal tests
   demo/               % curated known-good scrambles + their logs (logs/ itself is gitignored)
-  app.py (stretch)    % Flask UI (first thing to drop)
   README.md
 ```
 
 **Key design choices:**
-- **State:** 54 stickers as a Prolog term with 6 faces of 9 stickers (U R F D L B order).
-  Each base move is described as a list of **sticker cycles**, e.g. `cycles(u, [[u1,u3,u9,u7],[u2,u6,u8,u4],[f1,l1,b1,r1],...])`,
-  and one generic rule applies the cycles to a state. This is easier to check by eye than 54-variable facts and reads well on a slide.
-  Prime moves are the base move applied 3×, and double moves are the base move applied 2×.
+- **State:** 54 stickers, each with a color, using the numbering in `docs/sticker-map.md`.
+  Each base move is described as a list of **sticker cycles** (`[a,b,c,d]` = a moves to b, b to c, c to d, d to a),
+  and one general rule applies the cycles to a state. Prime moves = 3 quarter turns; double moves = 2.
 - **Stages (beginner layer-by-layer):** (1) white cross, (2) white corners, (3) middle-layer edges,
   (4) yellow cross, (5) yellow edges permuted, (6) yellow corners positioned, (7) yellow corners oriented.
   Each goal is **cumulative**: stage N also requires stages 1..N-1 to still be solved.
-  - **Stage 7 exception:** the beginner algorithm (`R' D' R D` repeated per corner) *temporarily breaks* the first two layers
-    and only restores them once all corners are oriented. So for stage 7, earlier stages are checked only when the stage
-    is finished (or the LLM must send the full stage-7 sequence in one reply). Otherwise correct moves get rejected.
-    Mention this in the slides as an example of domain knowledge.
-- **Piece-by-piece subgoals for stages 1–3:** the white cross has no fixed algorithm (it's intuitive), so it's the hardest
-  stage for an LLM. Prolog sets the subgoal one piece at a time ("place the white-red edge") and checks it.
-  The LLM works out the moves itself; Prolog's feedback says where the piece ended up and what broke.
-- **Hints: don't hand the LLM the answer** (see `docs/llm-design-notes.md`).
+  - **Stage 7 exception:** the beginner algorithm (`R' D' R D` repeated per corner) *temporarily breaks* the first two layers.
+    So for stage 7, earlier stages are checked only once the stage is finished. Otherwise correct moves get rejected.
+- **Piece-by-piece subgoals for stages 1–3:** Prolog sets one piece at a time as the subgoal ("place the white-red edge").
+  The LLM works out the moves; Prolog's feedback says where the piece ended up and what broke. (On the cut list.)
+- **Hints: don't hand the LLM the answer** (see `docs/llm-design-notes.md`):
   - **Normal mode (Level 2):** the prompt includes the stage's **whole algorithm library**, without saying which case applies.
-    The LLM must work out the case, the cube's orientation, the setup turns and which algorithm to use.
-  - **Fallback only (Level 3):** Prolog's recognized case + its exact algorithm. Used only when the LLM fails ~5 times,
-    and every stage logs `solved_by: "llm"` or `solved_by: "fallback"`.
-- **Explained feedback:** when a check fails, Prolog returns reasons like
-  `edge(white,red) misoriented at UF` or `stage 1 broken by your moves`. It says *what's wrong*, not *how to fix it*.
-  These reasons go back to the LLM, and they also serve as the "automatic summary of reasoning" the course asks for.
-- **Progress measured by case, not raw counts:** for the yellow cross, oriented edges go 0 → 2 → 2 → 4 (dot → L → line → cross),
-  so a raw count would call a correct move "no progress". Rank the cases instead (dot < L/line < cross).
-- **LLM reply format:** structured output (JSON), e.g. `{"moves": ["F","R","U"], "explanation": "..."}`.
-  Still check every move is one of the 18 legal moves before Prolog applies them. Show `explanation` beside Prolog's verdict in the log.
-- **Make the LLM loop robust:** accept partial progress (e.g. one more cross edge solved), cap retries at ~5, log every attempt,
-  and pause a few seconds between calls (Gemini free-tier rate limits).
+  - **Fallback only (Level 3):** Prolog's recognized case + its exact algorithm, used after ~5 failed tries.
+    Every stage logs `solved_by: "llm"` or `solved_by: "fallback"`.
+- **Explained feedback:** when a check fails, Prolog returns reasons like `edge(white,red) misoriented at UF`
+  or `stage 1 broken by your moves`. It says *what's wrong*, not how to fix it. This is also the course's "automatic summary of reasoning."
+- **Progress measured by case, not raw counts:** e.g. yellow cross ranks dot < L/line < cross.
+- **LLM reply format:** JSON, e.g. `{"moves": ["F","R","U"], "explanation": "..."}`. Reject anything not among the 18 legal moves.
+  Python translates `U'` → `u_prime` and `U2` → `u2` for Prolog.
+- **Robust loop:** accept partial progress, cap retries at ~5, log every attempt, pause a few seconds between calls (free-tier limits).
 
 ---
 
 ## Day-by-day schedule
 
-### Thu Nov 26: Setup ✅
-- [x] Install 64-bit SWI-Prolog, add it to PATH, `pip install pyswip openai python-dotenv`, run a PySwip test query (see README).
-- [x] Choose LLM provider: **Gemini free tier**, called through the `openai` package (Gemini's OpenAI-compatible endpoint).
-- [x] Write the README setup section.
+### Wed Dec 2: Prolog cube model ⬅️ **today** (about 5–6 hrs)
+Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, each checked before moving on:
+- [ ] **Step 1: shape of a state.** Decide how to store 54 stickers + colors in Prolog, so "what color is at u3?" is an easy lookup.
+- [ ] **Step 2: solved cube.** Facts for each face's color, plus `solved/1`. Check: `?- solved(S).` prints the right 54 stickers.
+- [ ] **Step 3: one move on paper.** In the simulator, do U on a solved cube and track where the face's corners, its edges
+  and the top row of F go. Write them as cycles. (I review.)
+- [ ] **Step 4: U in Prolog.** Turn the paper cycles into a fact. (I review.)
+- [ ] **Step 5: general move rule.** Think about it: if the sticker at `a` moves to `b`, what's the new color at `b`?
+  What about stickers no cycle touches? Write the rule. Check: one sticker after U matches the simulator.
+- [ ] **Step 6: R, F, D, L, B,** one at a time with the same method. Watch for the B face being seen from behind
+  and rows that reverse order. (I review each one; you check one sticker per move against the simulator.)
+- [ ] **Step 7: prime/double moves + `apply_moves/3`** over a list.
+- [ ] **Step 8: identity tests**, all of which must return the solved cube: each move 4×; a move followed by its prime;
+  `R U R' U'` ×6; a scramble followed by its reversed inverse.
 
-### Fri Nov 27: (missed; work moved to Sat/Sun)
-
-### Sat Nov 28: Cube basics + Prolog cube model (about 5–6 hrs) ⬅️ **today**
-- [ ] **Cube basics (~45 min)** in a simulator (e.g., ruwix.com simulator, alg.cubing.net) or a physical cube:
-  - **Notation:** U D L R F B; `'` means counterclockwise and `2` means a half turn.
-  - **Pieces:** 6 fixed centers, 12 edges (2 colors each), 8 corners (3 colors each). Centers never move, so they define each face's color.
-  - Try `R U R' U'` six times and watch the cube return to solved.
-- [ ] Sketch the sticker indexing on paper: number each face's stickers 1–9 and decide which stickers are adjacent across faces.
-- [ ] `cube.pl`:
-  - `solved/1`
-  - 6 base quarter-turn moves (U, D, L, R, F, B) as sticker-cycle lists + one generic `apply_cycles` rule
-  - derived prime and double moves
-  - `apply_moves/3` over a list
-- [ ] Check every move with a physical cube or a simulator: do the move, then compare the sticker colors.
-- [ ] Cross-check in `tests/`: apply the same move sequences with an existing Python cube library (e.g. `pycuber` or `magiccube`)
-  and assert the sticker states match Prolog's. Add the library to the "libraries used" slide.
-- [ ] Sanity tests, all of which must return the solved state:
-  - each move 4×
-  - any move followed by its inverse
-  - `(R U R' U')` ×6
-  - a scramble followed by its reversed inverse
-
-### Sun Nov 29: Learn the beginner method + stage goals (about 5–6 hrs)
-- [ ] **Learn the beginner method (~2 hrs):** follow a layer-by-layer guide (ruwix "beginner method" or the official rubiks.com guide)
-  for all 7 stages. Solve the cube at least once or twice with the guide open.
-- [ ] Write `docs/stages.md` in your own words. For each stage, record:
-  - what "solved" looks like, in terms of specific stickers
+### Thu Dec 3: Learn the method + stage goals (about 5–6 hrs)
+- [ ] **Learn the beginner method (~1.5–2 hrs)** with a layer-by-layer guide (ruwix "beginner method" or the rubiks.com guide)
+  and the simulator. Solve it once with the guide open.
+- [ ] Write a short `docs/stages.md` in your own words. For each stage:
+  - what "solved" looks like, in terms of specific stickers (use your sticker numbers)
   - which earlier stages must stay intact
-  - its algorithms, e.g. `R U R' U'`, `F R U R' U' F'`, `R U R' U R U2 R'` (Sune), the middle-layer insert algs
+  - its algorithms (e.g. `F R U R' U' F'`, Sune `R U R' U R U2 R'`, the middle-layer inserts, `R' D' R D`)
+  This is the spec for `stages.pl`/`algorithms.pl` and later becomes slide content.
+- [ ] `prolog/stages.pl`:
+  - `stage_goal(Stage, State)` for all 7 stages (cumulative)
+  - `current_stage(State, Stage)`: the first stage that isn't solved yet
+  - `stage_progress(Stage, State, Progress)`: pieces solved for stages 1–3; ranked case for stages 4–7
+- [ ] Test on hand-built states: the solved cube (all stages pass); the solved cube + only top-layer algorithms
+  (stages 1–3 pass, a later stage fails); a scramble (stage 1 fails).
 
-  This file becomes the spec for `stages.pl`/`algorithms.pl` and later becomes slide content.
-- [ ] `stages.pl`:
-  - `stage_goal(Stage, State)` for all 7 stages
-  - `current_stage(State, Stage)`, which returns the first stage that isn't solved yet
-  - `stage_progress(Stage, State, Progress)`: pieces solved for stages 1–3; ranked case for last-layer stages
-    (e.g. yellow cross: dot < L/line < cross)
-- [ ] `diagnose(Stage, State, Reasons)` returns a readable list of the pieces that are wrong.
-- [ ] Test on constructed states. Start from solved and apply only last-layer algorithms, so stages 1–3 hold and stage 4 fails.
+### Fri Dec 4: Diagnostics + algorithm knowledge (about 5–6 hrs; the biggest grade item)
+- [ ] Piece helpers: `edge_at/3` and `corner_at/3` ("where is the white-red edge, and which way is it facing?").
+- [ ] `diagnose(Stage, State, Reasons)`: a readable list of the pieces that are wrong for a stage.
+- [ ] `prolog/algorithms.pl`:
+  - the algorithm library per stage (goes into the Level 2 prompt)
+  - case recognition for each stage, e.g. yellow dot / L-shape / line / cross, plus that case's exact algorithm (used by the fallback)
+- [ ] `prolog/verify.pl`: `verify_stage` → `ok` or `fail(Reasons)`; "made progress" vs. "broke an earlier stage";
+  the **stage 7 exception**.
+- [ ] Test: case recognition on hand-built yellow-cross states; `diagnose` on a cube where you broke one cross edge.
 
-### Mon Nov 30: Case recognition + Python bridge (about 4–5 hrs, heavy day)
-- [ ] `algorithms.pl` (biggest rubric item, 8 points). It reuses the "where is this piece / how is it oriented" helpers from `diagnose/3`:
-  - piece location + orientation helpers (`edge_at/3`, `corner_at/3`)
-  - the algorithm library for each stage (goes into the Level 2 prompt)
-  - case recognition for each stage, e.g. "yellow L-shape at back-left" + its exact algorithm (used for the Level 3 fallback and in diagnostics)
-- [ ] `prolog_bridge.py`: consult the .pl files and expose `apply_moves`, `current_stage`, `verify_stage` and `diagnose`.
-- [ ] `scramble.py` (random 20-move legal scrambles with no repeated face in a row) and `cube_display.py` (ANSI-colored net).
-- [ ] `main.py`: scramble, print the cube, print the current stage and diagnosis. No LLM yet.
-- If you run out of time: `cube_display.py` can be a plain (uncolored) text net for now.
-
-### Tue Dec 1: LLM integration, stage 1 working (about 3–4 hrs)
-- [ ] Get a free Gemini API key from Google AI Studio and put it in `.env` (see README step 5).
+### Sat Dec 5: Python + LLM, end to end (about 5–6 hrs)
+- [ ] Get a free Gemini key from Google AI Studio into `.env` (README step 5).
+- [ ] `prolog_bridge.py`: consult the .pl files and expose `apply_moves`, `current_stage`, `verify_stage`, `diagnose`.
+- [ ] `scramble.py` (random 20-move scrambles, no repeated face in a row) and `cube_display.py` (plain-text net).
 - [ ] `llm_client.py`:
-  - read the base URL, key and model name from `.env`, so switching provider or model is a `.env` edit, not a code change
-  - build a prompt from: the cube state (readable face listing), the current subgoal in plain English
-    (for stages 1–3, one piece at a time), the hints for the chosen hint level, and the previous feedback
-  - ask for a JSON reply (`moves` + `explanation`); reject any move that isn't one of the 18 legal moves
-  - pause a few seconds between calls
-- [ ] `verify.pl` + `solver.py` loop:
+  - read the URL, key and model from `.env`
+  - build the prompt: the cube state (readable), the current goal in plain English, the hints for the chosen level, the previous feedback
+  - ask for JSON (`moves` + `explanation`); reject illegal moves; pause between calls
+- [ ] `solver.py` loop:
   1. Get the LLM's moves.
   2. Prolog applies and checks them.
-  3. If the stage is solved, advance to the next stage.
-  4. If there's progress but the stage isn't solved, keep the new state and continue.
-  5. If the moves made things worse or broke earlier stages, reject them, send the diagnosis back and retry (max about 5 retries).
-- [ ] Goal for today: reliably finish the white cross (edge by edge) on a few scrambles.
+  3. Stage solved → next stage.
+  4. Progress but not solved → keep the new state and continue.
+  5. Worse or broke an earlier stage → reject, send the diagnosis back, retry (max ~5).
+  6. Still failing → labeled Prolog fallback (`solved_by: "fallback"`).
+- [ ] Log every run to `logs/` (prompt, reply, explanation, verdict, reasons, `solved_by`).
+- [ ] `main.py`: scramble → display → solve → summary.
+- [ ] Check: **one full run from scramble to solved** (the fallback is allowed).
 
-### Wed Dec 2: Stages 2–3 + logging + fallback + hint levels (about 3–4 hrs)
-- [ ] Get stages 2–3 (white corners, middle-layer edges) working piece by piece, tuning prompts per stage.
-  Fill in any missing case-recognition rules in `algorithms.pl` as you hit them.
-- [ ] Add a transcript log for each run (prompt, reply, explanation, verdict, reasons, `solved_by`) written to `logs/`.
-- [ ] Fallback: if the LLM fails ~5 times, Prolog applies the exact algorithm for the recognized case (Level 3), labeled as a fallback.
-- [ ] `--hint-level 0|1|2|3` option in `solver.py` (needed for the Dec 4 experiment):
+### Sun Dec 6: Polish + feature freeze (about 5–6 hrs)
+- [ ] Tune prompts for the stages that fail most.
+- [ ] `--replay log.json` mode (replays a saved run with no API calls).
+- [ ] `--hint-level 1|2` option. **Small experiment:** the same 3 scrambles at Level 1 (feedback only) and Level 2
+  (+ algorithm library). Record stages solved by the LLM, LLM calls, retries and fallbacks. Start early because of the daily quota.
+- [ ] Save 2–3 good runs in `demo/`.
+- [ ] Comment every Prolog predicate and Python function. Remove dead code; keep names consistent.
+- [ ] README: add "how to run" (`main.py`, `--hint-level`, `--replay`) and a short architecture summary.
+- [ ] Commit and tag `v1.0`. **Feature freeze tonight.**
+- [ ] Draft the slide outline.
 
-  | Level | LLM gets |
-  |---|---|
-  | 0 | cube state + stage goal only |
-  | 1 | + Prolog feedback |
-  | 2 | + stage's algorithm library (**main demo mode**) |
-  | 3 | + exact case and algorithm (= Prolog solving it; upper limit) |
-
-### Thu Dec 3: Stages 4–7 + replay mode (about 3–4 hrs)
-- [ ] Get the last-layer stages 4–7 working. Implement the **stage 7 exception** in `verify.pl`
-  (earlier stages are checked only once stage 7 is finished).
-- [ ] Add `--replay log.json` mode (re-plays a saved run with no API calls), so the demo is protected early.
-- [ ] Goal for today: at least 1 full solve from scramble to solved at Level 2. Copy its log into `demo/`.
-
-### Fri Dec 4: Hint-level experiment + feature freeze (about 3–4 hrs) ✅ *target "done" date*
-- [ ] **Hint-level experiment:** run the **same ~5 scrambles** at each of Levels 0–3 (about 20 runs). Start early in the day
-  so the Gemini daily limit doesn't cut it short. Record per level: stages solved, LLM calls, retries, fallbacks.
-  Make a chart of success rate by level; this is likely the strongest slide.
-- [ ] Fix bugs: stage-goal edge cases, parser problems, infinite retry loops.
-- [ ] Save 2–3 known-good scrambles plus their logs in `demo/`.
-- [ ] `README.md`: add how to run (`main.py`, `--hint-level`, `--replay`) and an architecture summary (setup is already written).
-
-### Sat Dec 5: Catch-up + code quality
-- [ ] Finish whatever slipped this week (this day is absorbing the 1.5 days you're behind).
-- [ ] Add comments to every Prolog predicate and every Python function (this is part of the final submission).
-  Remove dead code and keep names consistent.
-- [ ] Run the tests one more time and commit a tagged version (`v1.0`).
-- [ ] Start the slide outline.
-- [ ] Only if everything above is done: a minimal Flask page (scramble button, cube net, live stage log) using the same `solver.py`.
-
-### Sun Dec 6: Slides + backup demo (about 4 hrs)
-Suggested ~10-min deck (about 13 slides):
+### Mon Dec 7: Slides + backup + rehearse (about 5–6 hrs)
+Suggested ~10-min deck:
 1. Title
 2. Problem: 43 quintillion states; how humans solve in stages
-3. Project question: can a formal knowledge base make an unreliable LLM trustworthy? (the cube is a testbed where correctness is checkable)
+3. Project question: can a formal knowledge base make an unreliable LLM trustworthy?
 4. Cube basics: notation and pieces, briefly
 5. Architecture diagram (Python ↔ Prolog ↔ LLM)
-6. Knowledge representation: state and moves in Prolog (show one move rule)
-7. Stage goals + diagnostics (show 1–2 rules and an example explanation; mention the stage 7 exception)
-8. Algorithm knowledge base / case recognition. Note that this goes beyond the proposal: say how the design evolved.
-9. LLM-verify-feedback loop + hint levels
+6. Knowledge representation: state and moves in Prolog (show one cycle fact)
+7. Stage goals + diagnostics (1–2 rules + an example explanation; the stage 7 exception)
+8. Algorithm library + case recognition (say how the design grew beyond the proposal)
+9. The LLM → verify → feedback loop + hint levels
 10. **Live demo** (Level 2)
-11. Results: success rate by hint level (chart), and % of stages solved by the LLM vs. by the fallback (report this honestly)
-12. Limitations, lessons, future work. Include one line on how you learned the beginner method and turned it into rules
-    (the requirements ask for knowledge you're the "expert" in).
-13. Libraries used (the proposal promised to list them here): PySwip, openai, python-dotenv, the test cube library, Gemini
+11. Results: Level 1 vs. Level 2, and the LLM vs. fallback % (report honestly)
+12. Limitations, lessons, future work (+ one line on how you learned the method and turned it into rules)
+13. Libraries used: PySwip, openai, python-dotenv, Gemini
 
-- [ ] **Record a backup demo video** of a full successful run, in case of network or API failure in class.
-
-### Mon Dec 7: Rehearse
-- [ ] Do 2–3 timed run-throughs and aim for about 8 min of talk plus a 2-min demo.
-- [ ] Test on the exact laptop you'll present with. Check the API key, Gemini quota, Wi-Fi and terminal font size.
-  Practice switching to `--replay` mode if the live LLM is too slow, unpredictable or out of quota.
-- [ ] Prepare answers to likely questions:
-  - Why Prolog? Why use an LLM at all? (see the presentation line in `docs/llm-design-notes.md`)
-  - How do you know a move is correct? (Prolog simulates the moves and checks the goal rules; say "verifies by simulation",
-    not "formally proves".)
-  - What if the LLM just never solves a stage?
-  - How much of the solving is the LLM vs. the fallback?
+- [ ] Finish the slides.
+- [ ] **Record a backup demo video** of a full run.
+- [ ] 2 timed rehearsals (~8 min talk + 2 min demo), on the laptop you'll present with.
+- [ ] Prepare answers: Why Prolog? Why an LLM at all? How do you know a move is correct ("verified by simulation", not
+  "formally proved")? What if the LLM never solves a stage? How much is the LLM vs. the fallback?
 
 ### Tue Dec 8: Present 🎤
-### By Dec 18: Final submission
-Submit the slides and the commented code, and apply any feedback from the presentation.
+- [ ] Morning: one rehearsal; check the Gemini quota, Wi-Fi, terminal font size, and that `--replay` works.
+
+### Dec 9–18: Final submission
+- [ ] Apply the presentation feedback. Polish comments.
+- [ ] Optional: add cut items back (more scrambles, hint levels 0 and 3, colored display) and update the results.
+- [ ] Submit the slides + commented code by **Dec 18**.
 
 ---
 
+## Cut list (cut in this order if a day slips)
+| # | Cut | What you lose |
+|---|---|---|
+| 1 | Flask web UI | Nothing graded; the CLI demo is enough |
+| 2 | Colored cube display | Looks; a plain-text net works fine |
+| 3 | Python-library cross-check of the moves | One extra check; the simulator + identity tests still cover it |
+| 4 | Hint levels 0 and 3 in the experiment | Part of the results chart; Level 1 vs. 2 still answers the main question |
+| 5 | Piece-by-piece subgoals for stages 1–3 | Some LLM success; use whole-stage goals with feedback instead |
+| 6 | Fewer experiment scrambles (e.g. 2) | Weaker numbers; still a real comparison |
+| 7 | Prompt tuning for stages 4–7 | More fallbacks in those stages (report them honestly) |
+
+**Never cut:** correct moves, stage goals + `diagnose`, case recognition + the algorithm library, the labeled fallback,
+replay mode, the backup video.
+
 ## Verification checkpoints
-- **Nov 28:** all move-identity tests pass and the moves match the Python cube library. If they don't, stop and fix them before anything else, because every later step depends on correct moves.
-- **Nov 29:** each stage goal returns the right answer on hand-built states.
-- **Nov 30:** case recognition identifies the yellow-cross cases (dot / L / line / cross) correctly; `main.py` prints a scramble, its stage and diagnosis.
-- **Dec 1:** the LLM solves stage 1 on at least 3 scrambles.
-- **Dec 3:** at least 1 full solve from scramble to solved, saved in `demo/`; replay mode works.
-- **Dec 4:** hint-level results recorded; a fresh clone + README steps runs successfully.
+- **Wed Dec 2:** all identity tests pass, and one sticker per move matches the simulator. Don't move on until they do.
+- **Thu Dec 3:** each stage goal gives the right answer on hand-built states.
+- **Fri Dec 4:** case recognition and `diagnose` give the right answers on hand-built states.
+- **Sat Dec 5:** one full scramble → solved run, with a log.
+- **Sun Dec 6:** replay works; demo logs saved; experiment numbers recorded; `v1.0` tagged.
+- **Mon Dec 7:** backup video recorded; rehearsals under 10 min.
 
 ## Risks & mitigations
 | Risk | Mitigation |
 |---|---|
-| Move permutations are wrong, which breaks everything | Sticker-cycle definitions, check against a simulator, cross-check against a Python cube library, identity tests |
-| LLM can't solve the white cross (intuitive, no fixed algorithm) | Piece-by-piece subgoals + Prolog feedback; labeled fallback if stuck |
-| LLM can't solve the later stages | Algorithm library in the prompt, partial progress measured by case, and the labeled Level 3 fallback |
-| Stage 7 algorithm temporarily breaks earlier layers, so correct moves get rejected | Stage 7 exception in `verify.pl`: check earlier stages only once stage 7 is finished |
-| Demo looks like Prolog did the solving | Normal mode never gives the exact answer; report LLM vs. fallback percentages and the hint-level chart honestly |
-| Gemini free-tier limit reached | Pause between calls; run big batches early; switch to a lighter Gemini model or another provider (GitHub Models, Groq, OpenRouter, Ollama) by editing `.env`; fewer scrambles per level |
-| Running behind (already ~1.5 days) | Dec 5 is catch-up. Drop Flask first. A plain-text cube display is fine. Cutting stage 7's fallback is acceptable. |
-| Live demo fails (Wi-Fi, API, quota) | Recorded video + replay mode (built Dec 3) + pre-tested scrambles |
+| Move cycles are wrong, which breaks everything | Check each move against the simulator + identity tests on Wed before anything else |
+| A day slips | Use the cut list in order; don't slide the schedule |
+| LLM can't solve a stage | Feedback + algorithm library in the prompt; partial progress; labeled fallback |
+| Stage 7 algorithm temporarily breaks earlier layers | Stage 7 exception in `verify.pl` |
+| Demo looks like Prolog did the solving | Normal mode never gives the exact answer; show the LLM vs. fallback % and Level 1 vs. 2 honestly |
+| Gemini free-tier limit reached | Pause between calls; run the experiment early Sun; switch model/provider in `.env`; fewer scrambles |
+| Live demo fails (Wi-Fi, API, quota) | Backup video + replay mode + saved demo runs |
+
+## After you approve this plan
+1. Replace `docs/plan.md` with this plan (so the file in your repo matches).
+2. Give you an updated short prompt for your other chat.
+3. Start Wed Step 1 of the `cube.pl` walkthrough.
