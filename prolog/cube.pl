@@ -1,3 +1,21 @@
 % Prolog program for solving the Rubik's cube
+% State = list of 54 Position-Color pairs based on docs/sticker-map.md
+% Orientation for solved cube is white up, and green on front.
 
-% Define solved cube state solved(State)
+% Faces: u = up, d = down, f = front, b = back, l = left, r = right.
+% face_color(Face, Color): the color of each face on a solved cube.
+face_color(u, white).
+face_color(f, green).
+face_color(b, blue).
+face_color(l, orange).
+face_color(r, red).
+face_color(d, yellow).
+
+% solved(State): State is the solved cube, as a list of 54 Position-Color pairs.
+% Example: ?- solved(S), member(u1-C, S).
+solved([u1-white, u2-white, u3-white, u4-white, u5-white, u6-white, u7-white, u8-white, u9-white,
+        f1-green, f2-green, f3-green, f4-green, f5-green, f6-green, f7-green, f8-green, f9-green,
+        b1-blue, b2-blue, b3-blue, b4-blue, b5-blue, b6-blue, b7-blue, b8-blue, b9-blue,
+        l1-orange, l2-orange, l3-orange, l4-orange, l5-orange, l6-orange, l7-orange, l8-orange, l9-orange,
+        r1-red, r2-red, r3-red, r4-red, r5-red, r6-red, r7-red, r8-red, r9-red,
+        d1-yellow, d2-yellow, d3-yellow, d4-yellow, d5-yellow, d6-yellow, d7-yellow, d8-yellow, d9-yellow]).

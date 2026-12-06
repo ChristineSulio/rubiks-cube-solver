@@ -78,8 +78,8 @@ rubiks-cube-solver/
 
 ### Wed Dec 2: Prolog cube model ⬅️ **today** (about 5–6 hrs)
 Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, each checked before moving on:
-- [ ] **Step 1: shape of a state.** Decide how to store 54 stickers + colors in Prolog, so "what color is at u3?" is an easy lookup.
-- [ ] **Step 2: solved cube.** Facts for each face's color, plus `solved/1`. Check: `?- solved(S).` prints the right 54 stickers.
+- [x] **Step 1: shape of a state.** Decide how to store 54 stickers + colors in Prolog, so "what color is at u3?" is an easy lookup.
+- [x] **Step 2: solved cube.** Facts for each face's color, plus `solved/1`. Check: `?- solved(S).` prints the right 54 stickers.
 - [ ] **Step 3: one move on paper.** In the simulator, do U on a solved cube and track where the face's corners, its edges
   and the top row of F go. Write them as cycles. (I review.)
 - [ ] **Step 4: U in Prolog.** Turn the paper cycles into a fact. (I review.)
