@@ -19,3 +19,10 @@ solved([u1-white, u2-white, u3-white, u4-white, u5-white, u6-white, u7-white, u8
         l1-orange, l2-orange, l3-orange, l4-orange, l5-orange, l6-orange, l7-orange, l8-orange, l9-orange,
         r1-red, r2-red, r3-red, r4-red, r5-red, r6-red, r7-red, r8-red, r9-red,
         d1-yellow, d2-yellow, d3-yellow, d4-yellow, d5-yellow, d6-yellow, d7-yellow, d8-yellow, d9-yellow]).
+
+% Move: Each quarter turn (90 degrees) clockwise as a list of position cycles.
+% move_cycles(Move, Cycles): Cycles is the list of position cycles for Move.
+% A cycle [f1, l1, b1, r1] means the color at front f1 goes to left l1, l1 to b1, b1 to r1, and r1 back to f1.
+
+% U: Up face clockwise quarter turn (90 degrees) as seen from above.
+move_cycles(u, [[f1, l1, b1, r1], [f2, l2, b2, r2], [f3, l3, b3, r3], [u1, u3, u9, u7], [u2, u6, u8, u4]]).

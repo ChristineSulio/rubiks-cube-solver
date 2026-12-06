@@ -80,9 +80,9 @@ rubiks-cube-solver/
 Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, each checked before moving on:
 - [x] **Step 1: shape of a state.** Decide how to store 54 stickers + colors in Prolog, so "what color is at u3?" is an easy lookup.
 - [x] **Step 2: solved cube.** Facts for each face's color, plus `solved/1`. Check: `?- solved(S).` prints the right 54 stickers.
-- [ ] **Step 3: one move on paper.** In the simulator, do U on a solved cube and track where the face's corners, its edges
+- [x] **Step 3: one move on paper.** In the simulator, do U on a solved cube and track where the face's corners, its edges
   and the top row of F go. Write them as cycles. (I review.)
-- [ ] **Step 4: U in Prolog.** Turn the paper cycles into a fact. (I review.)
+- [x] **Step 4: U in Prolog.** Turn the paper cycles into a fact. (I review.)
 - [ ] **Step 5: general move rule.** Think about it: if the sticker at `a` moves to `b`, what's the new color at `b`?
   What about stickers no cycle touches? Write the rule. Check: one sticker after U matches the simulator.
 - [ ] **Step 6: R, F, D, L, B,** one at a time with the same method. Watch for the B face being seen from behind
