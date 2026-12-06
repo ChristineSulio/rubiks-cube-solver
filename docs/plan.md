@@ -1,14 +1,21 @@
-Last updated: December 2, 2026
+Last updated: December 6, 2026
 
 # Rubik's Cube Solver: Catch-Up Plan (Dec 2 to Dec 8, 2026)
 
-## Where you are now (Wed Dec 2)
-- ✅ **Done:** SWI-Prolog 11.0.1 + PySwip installed and tested; README setup section; LLM provider chosen (**Gemini free tier**);
-  cube basics in the simulator; `docs/sticker-map.md` (sticker numbering).
-- ⏭️ **Next:** `prolog/cube.pl` (the moves), as a guided walkthrough (see "How we work" below).
-- ⚠️ **About 3 days behind** the previous schedule, with 6 days until the presentation. This plan replaces those dates.
-  There is **no spare day left**, so use the **cut list** if a day slips. Don't push everything later.
-- **Time needed:** about 5–6 hrs a day this week.
+## Where you are now (Sun Dec 6, early morning)
+- ✅ **Done:** setup; Gemini chosen; `docs/sticker-map.md`; `cube.pl` Steps 1–4 (state shape, solved cube, U cycles, U as a fact);
+  Step 5 pieces 1–2 (the move logic in words, `cycle_step/3`).
+- ⏭️ **Next:** Step 5 piece 3 (`source_position/3`), then pieces 4–5 (`apply_move/3`).
+- ⚠️ The day-by-day dates below are the original ones. Follow the **revised schedule** instead.
+
+## Revised schedule (agreed Dec 6)
+| When | Do | Help style |
+|---|---|---|
+| **Sun Dec 6** | Finish **Wed** (Steps 5–8), then **Thu** + **Fri** (stages, diagnose, algorithms, verify), then **Sat** (Python + LLM) | Prolog: fully guided. Python (Sat tasks): skeletons from me, you fill in key parts and understand them |
+| **Mon Dec 7** | **Sun** tasks (polish, replay, experiment, comments, `v1.0`) + **Mon** tasks (slides, backup video, rehearsal) | Use the cut list early if needed |
+| **Tue Dec 8** | Present | |
+
+- **Feature freeze:** still end of **Sun Dec 6**. The code must run end to end by then.
 
 ## How we work on the code (guided walkthrough)
 1. I explain **one** step: its goal, hints or questions to think about, and how to check it.
@@ -76,7 +83,7 @@ rubiks-cube-solver/
 
 ## Day-by-day schedule
 
-### Wed Dec 2: Prolog cube model ⬅️ **today** (about 5–6 hrs)
+### Wed Dec 2: Prolog cube model (finishing Sun Dec 6) (about 5–6 hrs)
 Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, each checked before moving on:
 - [x] **Step 1: shape of a state.** Decide how to store 54 stickers + colors in Prolog, so "what color is at u3?" is an easy lookup.
 - [x] **Step 2: solved cube.** Facts for each face's color, plus `solved/1`. Check: `?- solved(S).` prints the right 54 stickers.
@@ -85,13 +92,18 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
 - [x] **Step 4: U in Prolog.** Turn the paper cycles into a fact. (I review.)
 - [ ] **Step 5: general move rule.** Think about it: if the sticker at `a` moves to `b`, what's the new color at `b`?
   What about stickers no cycle touches? Write the rule. Check: one sticker after U matches the simulator.
+  - [x] Piece 1: the logic in words (new color at B = old color at A; untouched positions keep their color; read from the old state)
+  - [x] Piece 2: `cycle_step(From, To, Cycle)`
+  - [ ] Piece 3: `source_position(Pos, Cycles, From)`: search all of a move's cycles
+  - [ ] Piece 4: new color for one position
+  - [ ] Piece 5: build the whole new state (recursion) + `apply_move/3`
 - [ ] **Step 6: R, F, D, L, B,** one at a time with the same method. Watch for the B face being seen from behind
   and rows that reverse order. (I review each one; you check one sticker per move against the simulator.)
 - [ ] **Step 7: prime/double moves + `apply_moves/3`** over a list.
 - [ ] **Step 8: identity tests**, all of which must return the solved cube: each move 4×; a move followed by its prime;
   `R U R' U'` ×6; a scramble followed by its reversed inverse.
 
-### Thu Dec 3: Learn the method + stage goals (about 5–6 hrs)
+### Thu Dec 3: Learn the method + stage goals (now Sun Dec 6) (about 5–6 hrs)
 - [ ] **Learn the beginner method (~1.5–2 hrs)** with a layer-by-layer guide (ruwix "beginner method" or the rubiks.com guide)
   and the simulator. Solve it once with the guide open.
 - [ ] Write a short `docs/stages.md` in your own words. For each stage:
@@ -106,7 +118,7 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
 - [ ] Test on hand-built states: the solved cube (all stages pass); the solved cube + only top-layer algorithms
   (stages 1–3 pass, a later stage fails); a scramble (stage 1 fails).
 
-### Fri Dec 4: Diagnostics + algorithm knowledge (about 5–6 hrs; the biggest grade item)
+### Fri Dec 4: Diagnostics + algorithm knowledge (now Sun Dec 6) (about 5–6 hrs; the biggest grade item)
 - [ ] Piece helpers: `edge_at/3` and `corner_at/3` ("where is the white-red edge, and which way is it facing?").
 - [ ] `diagnose(Stage, State, Reasons)`: a readable list of the pieces that are wrong for a stage.
 - [ ] `prolog/algorithms.pl`:
@@ -116,7 +128,7 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
   the **stage 7 exception**.
 - [ ] Test: case recognition on hand-built yellow-cross states; `diagnose` on a cube where you broke one cross edge.
 
-### Sat Dec 5: Python + LLM, end to end (about 5–6 hrs)
+### Sat Dec 5: Python + LLM, end to end (now Sun Dec 6, with skeletons) (about 5–6 hrs)
 - [ ] Get a free Gemini key from Google AI Studio into `.env` (README step 5).
 - [ ] `prolog_bridge.py`: consult the .pl files and expose `apply_moves`, `current_stage`, `verify_stage`, `diagnose`.
 - [ ] `scramble.py` (random 20-move scrambles, no repeated face in a row) and `cube_display.py` (plain-text net).
@@ -135,7 +147,7 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
 - [ ] `main.py`: scramble → display → solve → summary.
 - [ ] Check: **one full run from scramble to solved** (the fallback is allowed).
 
-### Sun Dec 6: Polish + feature freeze (about 5–6 hrs)
+### Sun Dec 6: Polish + feature freeze (now Mon Dec 7, together with the slides) (about 5–6 hrs)
 - [ ] Tune prompts for the stages that fail most.
 - [ ] `--replay log.json` mode (replays a saved run with no API calls).
 - [ ] `--hint-level 1|2` option. **Small experiment:** the same 3 scrambles at Level 1 (feedback only) and Level 2

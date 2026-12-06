@@ -26,3 +26,10 @@ solved([u1-white, u2-white, u3-white, u4-white, u5-white, u6-white, u7-white, u8
 
 % U: Up face clockwise quarter turn (90 degrees) as seen from above.
 move_cycles(u, [[f1, l1, b1, r1], [f2, l2, b2, r2], [f3, l3, b3, r3], [u1, u3, u9, u7], [u2, u6, u8, u4]]).
+
+% Steps of a cycle: which position moves to which.
+% cycle_step(From, To, Cycle): in Cycle, the color at the From position moves to To position.
+cycle_step(P1, P2, [P1, P2, _, _]).
+cycle_step(P2, P3, [_, P2, P3, _]).
+cycle_step(P3, P4, [_, _, P3, P4]).
+cycle_step(P4, P1, [P1, _, _, P4]).
