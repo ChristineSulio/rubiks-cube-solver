@@ -90,13 +90,13 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
 - [x] **Step 3: one move on paper.** In the simulator, do U on a solved cube and track where the face's corners, its edges
   and the top row of F go. Write them as cycles. (I review.)
 - [x] **Step 4: U in Prolog.** Turn the paper cycles into a fact. (I review.)
-- [ ] **Step 5: general move rule.** Think about it: if the sticker at `a` moves to `b`, what's the new color at `b`?
+- [x] **Step 5: general move rule.** Think about it: if the sticker at `a` moves to `b`, what's the new color at `b`?
   What about stickers no cycle touches? Write the rule. Check: one sticker after U matches the simulator.
   - [x] Piece 1: the logic in words (new color at B = old color at A; untouched positions keep their color; read from the old state)
   - [x] Piece 2: `cycle_step(From, To, Cycle)`
   - [x] Piece 3: `source_position(Pos, Cycles, From)`: search all of a move's cycles
   - [x] Piece 4: new color for one position
-  - [ ] Piece 5: build the whole new state (recursion) + `apply_move/3`
+  - [x] Piece 5: build the whole new state (recursion) + `apply_move/3`
 - [ ] **Step 6: R, F, D, L, B,** one at a time with the same method. Watch for the B face being seen from behind
   and rows that reverse order. (I review each one; you check one sticker per move against the simulator.)
 - [ ] **Step 7: prime/double moves + `apply_moves/3`** over a list.
