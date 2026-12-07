@@ -25,7 +25,18 @@ solved([u1-white, u2-white, u3-white, u4-white, u5-white, u6-white, u7-white, u8
 % A cycle [f1, l1, b1, r1] means the color at front f1 goes to left l1, l1 to b1, b1 to r1, and r1 back to f1.
 
 % U: Up face clockwise quarter turn (90 degrees) as seen from above.
-move_cycles(u, [[f1, l1, b1, r1], [f2, l2, b2, r2], [f3, l3, b3, r3], [u1, u3, u9, u7], [u2, u6, u8, u4]]).
+move_cycles(u, [[u1, u3, u9, u7], % U face corners
+                [u2, u6, u8, u4], % U face edges
+                [f1, l1, b1, r1], % Strips: left spot
+                [f2, l2, b2, r2], % Strips: middle spot
+                [f3, l3, b3, r3]]). % Strips: right spot
+
+% R: Right face clockwise quarter turn (90 degrees) as seen from the right.
+move_cycles(r, [[r1, r3, r9, r7], % R face corners
+                [r2, r6, r8, r4], % R face edges
+                [f3, u3, b7, d3], % Column: top piece
+                [f6, u6, b4, d6], % Column: middle piece
+                [f9, u9, b1, d9]]). % Column: bottom piece
 
 % Steps of a cycle: which position moves to which.
 % cycle_step(From, To, Cycle): in Cycle, the color at the From position moves to To position.
