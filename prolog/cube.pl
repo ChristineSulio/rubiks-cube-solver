@@ -142,3 +142,13 @@ apply_move(DoubleMove, State, NewState) :-
         double(Move, DoubleMove),
         apply_move(Move, State, S1),
         apply_move(Move, S1, NewState).
+
+% Applies a list of moves called Moves.
+% apply_moves(Moves, State, NewState): NewState is State after doing every move in Moves, in order.
+% Base case: no moves left, so nothing changes. State stays the same.
+apply_moves([], State, State).
+
+% Recursive case: do the first move, then do the rest of the moves starting from the new state.
+apply_moves([Move | Rest], State, NewState) :-
+        apply_move(Move, State, S1),
+        apply_moves(Rest, S1, NewState).
