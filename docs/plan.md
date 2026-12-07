@@ -99,7 +99,7 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
   - [x] Piece 5: build the whole new state (recursion) + `apply_move/3`
 - [x] **Step 6: R, F, D, L, B,** one at a time with the same method. Watch for the B face being seen from behind
   and rows that reverse order. (I review each one; you check one sticker per move against the simulator.)
-- [ ] **Step 7: prime/double moves + `apply_moves/3`** over a list.
+- [x] **Step 7: prime/double moves + `apply_moves/3`** over a list.
 - [ ] **Step 8: identity tests**, all of which must return the solved cube: each move 4×; a move followed by its prime;
   `R U R' U'` ×6; a scramble followed by its reversed inverse.
 
