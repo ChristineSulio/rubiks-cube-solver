@@ -66,6 +66,22 @@ move_cycles(b, [[b1, b3, b9, b7], % B face corners
                 [u2, l4, d8, r6], % Strip: middle piece
                 [u1, l7, d9, r3]]). % Strip: last piece
 
+% prime(Move, PrimeName): PrimeName is the counterclockwise version of Move.
+prime(u, u_prime).
+prime(r, r_prime).
+prime(f, f_prime).
+prime(d, d_prime).
+prime(l, l_prime).
+prime(b, b_prime).
+
+% double(Move, DoubleName): DoubleName is the half-turn version of Move.
+double(u, u2).
+double(r, r2).
+double(f, f2).
+double(d, d2).
+double(l, l2).
+double(b, b2).
+
 % Steps of a cycle: which position moves to which.
 % cycle_step(From, To, Cycle): in Cycle, the color at the From position moves to To position.
 cycle_step(P1, P2, [P1, P2, _, _]).
@@ -108,7 +124,21 @@ new_state([Position-_OldColor | Rest], Cycles, OldState, [Position-NewColor | Ne
         new_state(Rest, Cycles, OldState, NewRest).
 
 % apply_move(Move, State, NewState): NewState is State after doing Move.
+% Move can be any of the 18 legal moves (clockwise, prime, or double).
+% Clockwise move: apply its cycles directly.
 apply_move(Move, State, NewState) :-
         move_cycles(Move, Cycles),
         new_state(State, Cycles, State, NewState). % first State is to walk through, second State is for lookups
 
+% Prime move (counterclockwise): same as 3 clockwise turns of the matching Move.
+apply_move(PrimeMove, State, NewState) :-
+        prime(Move, PrimeMove),
+        apply_move(Move, State, S1),
+        apply_move(Move, S1, S2),
+        apply_move(Move, S2, NewState).
+
+% Double move (half turn): same as 2 clockwise turns of the matching Move.
+apply_move(DoubleMove, State, NewState) :-
+        double(Move, DoubleMove),
+        apply_move(Move, State, S1),
+        apply_move(Move, S1, NewState).
