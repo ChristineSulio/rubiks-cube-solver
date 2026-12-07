@@ -33,3 +33,43 @@ cycle_step(P1, P2, [P1, P2, _, _]).
 cycle_step(P2, P3, [_, P2, P3, _]).
 cycle_step(P3, P4, [_, _, P3, P4]).
 cycle_step(P4, P1, [P1, _, _, P4]).
+
+% color_source(Position, Cycles, From): under Cycles, the color at From moves to Position.
+% Position: the position you\'re asking about
+% Cycles: the list of cycles to search
+% From: the answer (where the color comes from)
+color_source(Position, Cycles, From) :- 
+        member(Cycle, Cycles), 
+        cycle_step(From, Position, Cycle).
+
+% new_color(Position, Cycles, OldState, Color): after the move given by Cycles, Position has Color.
+
+% Position moves and color needs to be updated.
+new_color(Position, Cycles, OldState, Color) :-
+        color_source(Position, Cycles, From), !,
+        member(From-Color, OldState).
+
+% Position does not move and color stays the same.
+% Only apply this clause when the position does not move.
+% Uses not (negation as failure) to check that no cycle moves the position.
+new_color(Position, Cycles, OldState, Color) :- 
+        member(Position-Color, OldState),
+        not(color_source(Position, Cycles, _From)).
+
+% Recursive predicate to get new color for entire cube (54 positions) after a move
+% new_state(Positions, Cycles, OldState, NewState):
+%   NewState is the list of new pairs for Positions after the move given by Cycles.
+
+% Base case clause
+new_state([], _Cycles, _OldState, []).
+
+% Recursive clause
+new_state([Position-_OldColor | Rest], Cycles, OldState, [Position-NewColor | NewRest]) :-
+        new_color(Position, Cycles, OldState, NewColor),
+        new_state(Rest, Cycles, OldState, NewRest).
+
+% apply_move(Move, State, NewState): NewState is State after doing Move.
+apply_move(Move, State, NewState) :-
+        move_cycles(Move, Cycles),
+        new_state(State, Cycles, State, NewState). % first State is to walk through, second State is for lookups
+

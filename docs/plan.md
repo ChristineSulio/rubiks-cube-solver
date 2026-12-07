@@ -94,8 +94,8 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
   What about stickers no cycle touches? Write the rule. Check: one sticker after U matches the simulator.
   - [x] Piece 1: the logic in words (new color at B = old color at A; untouched positions keep their color; read from the old state)
   - [x] Piece 2: `cycle_step(From, To, Cycle)`
-  - [ ] Piece 3: `source_position(Pos, Cycles, From)`: search all of a move's cycles
-  - [ ] Piece 4: new color for one position
+  - [x] Piece 3: `source_position(Pos, Cycles, From)`: search all of a move's cycles
+  - [x] Piece 4: new color for one position
   - [ ] Piece 5: build the whole new state (recursion) + `apply_move/3`
 - [ ] **Step 6: R, F, D, L, B,** one at a time with the same method. Watch for the B face being seen from behind
   and rows that reverse order. (I review each one; you check one sticker per move against the simulator.)
