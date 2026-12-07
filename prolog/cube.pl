@@ -38,6 +38,13 @@ move_cycles(r, [[r1, r3, r9, r7], % R face corners
                 [f6, u6, b4, d6], % Column: middle piece
                 [f9, u9, b1, d9]]). % Column: bottom piece
 
+% F: Front face clockwise quarter turn (90 degrees) as seen from the front.
+move_cycles(f, [[f1, f3, f9, f7], % F face corners
+                [f2, f6, f8, f4], % F face edges
+                [u7, r1, d3, l9], % Strip: left piece
+                [u8, r4, d2, l6], % Strip: middle piece
+                [u9, r7, d1, l3]]). % Strip: right piece
+
 % Steps of a cycle: which position moves to which.
 % cycle_step(From, To, Cycle): in Cycle, the color at the From position moves to To position.
 cycle_step(P1, P2, [P1, P2, _, _]).
