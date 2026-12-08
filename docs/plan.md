@@ -31,7 +31,7 @@ The system uses **Prolog** to represent the cube state, the legal moves and a go
 beginner-method stage. An **LLM** proposes moves for one stage at a time. Prolog checks those
 moves and sends feedback until the stage is solved.
 
-- **Presentation + demo:** Tue Dec 8 (about 10 min). **Final submission:** Fri Dec 18 (slides + commented code).
+- **Presentation:** Tue Dec 8, **6 min total**: 2 min overview, 2 min sped-up demo video (no live run), 2 min questions. **Final submission:** Fri Dec 18 (slides + commented code).
 - **Feature freeze:** end of **Sun Dec 6**. Mon Dec 7 is for slides, the backup video and rehearsal.
 - **Grading rubric:** proposal **2**, domain knowledge depth **8**, correctness **4**, presentation **3**, style **3**.
   Most of the points come from how much cube knowledge lives in Prolog: stage goals, explanations of what is wrong, and the algorithm library.
@@ -163,8 +163,20 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
 - [ ] Commit and tag `v1.0`. **Feature freeze tonight.**
 - [ ] Draft the slide outline.
 
-### Mon Dec 7: Slides + backup + rehearse (about 5–6 hrs)
-Suggested ~10-min deck:
+### Mon Dec 7: Slides + video + rehearse (now Tue Dec 8)
+**Professor's format (6 min):** 2 min overview and approach (problem, approach, datasets, lessons learned),
+2 min code demo as a **sped-up video** (no live run), at least 2 min for questions.
+
+Presentation deck (~4–5 slides for 2 min):
+1. Title + problem: 43 quintillion states; people solve it in stages
+2. Approach: the LLM proposes moves one stage at a time; Prolog verifies them and explains what's wrong (architecture diagram)
+3. "Datasets": no external dataset. A hand-built Prolog knowledge base (stickers, moves, 7 stage goals, algorithm library);
+   test data = random scrambles + the saved run logs
+4. Results: how many stages the LLM solved vs. the fallback (honestly)
+5. Lessons learned + extensions: why Prolog; flipped algorithms caught by testing; formal verification as future work
+Then play the video.
+
+Fuller outline (for the Dec 18 final slides):
 1. Title
 2. Problem: 43 quintillion states; how humans solve in stages
 3. Project question: can a formal knowledge base make an unreliable LLM trustworthy?
@@ -179,14 +191,14 @@ Suggested ~10-min deck:
 12. Limitations, lessons, future work (+ one line on how you learned the method and turned it into rules)
 13. Libraries used: PySwip, openai, python-dotenv, Gemini
 
-- [ ] Finish the slides.
-- [ ] **Record a backup demo video** of a full run.
-- [ ] 2 timed rehearsals (~8 min talk + 2 min demo), on the laptop you'll present with.
+- [ ] Finish the slides (4–5).
+- [ ] **Demo video (required):** screen-record a full run (Snipping Tool, or Win + Alt + R), then speed it up to ~2 min (Clipchamp).
+- [ ] 2 timed rehearsals of the 2-min talk; check the video plays on the laptop you'll present with.
 - [ ] Prepare answers: Why Prolog? Why an LLM at all? How do you know a move is correct ("verified by simulation", not
   "formally proved")? What if the LLM never solves a stage? How much is the LLM vs. the fallback?
 
 ### Tue Dec 8: Present 🎤
-- [ ] Morning: one rehearsal; check the Gemini quota, Wi-Fi, terminal font size, and that `--replay` works.
+- [ ] Before class: one rehearsal; check the video plays (keep a second copy on a USB stick or in the cloud).
 
 ### Dec 9–18: Final submission
 - [ ] Apply the presentation feedback. Polish comments.
@@ -220,7 +232,7 @@ replay mode, the backup video.
 - **Fri Dec 4:** case recognition and `diagnose` give the right answers on hand-built states.
 - **Sat Dec 5:** one full scramble → solved run, with a log.
 - **Sun Dec 6:** replay works; demo logs saved; experiment numbers recorded; `v1.0` tagged.
-- **Mon Dec 7:** backup video recorded; rehearsals under 10 min.
+- **Mon Dec 7 (now Tue Dec 8):** demo video sped up to ~2 min; talk rehearsed under 2 min.
 
 ## Risks & mitigations
 | Risk | Mitigation |
@@ -231,7 +243,8 @@ replay mode, the backup video.
 | Stage 7 algorithm temporarily breaks earlier layers | Stage 7 exception in `verify.pl` |
 | Demo looks like Prolog did the solving | Normal mode never gives the exact answer; show the LLM vs. fallback % and Level 1 vs. 2 honestly |
 | Gemini free-tier limit reached | Pause between calls; run the experiment early Sun; switch model/provider in `.env`; fewer scrambles |
-| Live demo fails (Wi-Fi, API, quota) | Backup video + replay mode + saved demo runs |
+| The API fails while recording the demo | Record early; replay mode + saved demo runs can be recorded instead |
+| The video won't play in class | Test it on the presenting laptop; keep a second copy on a USB stick or in the cloud |
 
 ## After you approve this plan
 1. Replace `docs/plan.md` with this plan (so the file in your repo matches).
