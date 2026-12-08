@@ -100,7 +100,7 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
 - [x] **Step 6: R, F, D, L, B,** one at a time with the same method. Watch for the B face being seen from behind
   and rows that reverse order. (I review each one; you check one sticker per move against the simulator.)
 - [x] **Step 7: prime/double moves + `apply_moves/3`** over a list.
-- [ ] **Step 8: identity tests**, all of which must return the solved cube: each move 4×; a move followed by its prime;
+- [x] **Step 8: identity tests**, all of which must return the solved cube: each move 4×; a move followed by its prime;
   `R U R' U'` ×6; a scramble followed by its reversed inverse.
 
 ### Thu Dec 3: Learn the method + stage goals (now Sun Dec 6) (about 5–6 hrs)
@@ -186,6 +186,11 @@ Suggested ~10-min deck:
 ### Dec 9–18: Final submission
 - [ ] Apply the presentation feedback. Polish comments.
 - [ ] Optional: add cut items back (more scrambles, hint levels 0 and 3, colored display) and update the results.
+- [ ] **Future work: formally verify the move model (~45–60 min).** Write an independent geometric spec (3D coordinates
+  for each sticker; a move = a 90° rotation of one layer), then check all 6 moves × 54 stickers = 324 cases against
+  `move_cycles` (proof by exhaustive checking). Primes/doubles follow by construction; `apply_moves` by induction on the list.
+  Until then, say "verified by simulation and known cube facts" (identity tests, `(R U)` × 105 = solved, piece-integrity
+  check on 200 scrambles, real-cube sticker checks).
 - [ ] Submit the slides + commented code by **Dec 18**.
 
 ---
