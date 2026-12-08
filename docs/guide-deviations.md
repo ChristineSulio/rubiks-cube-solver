@@ -24,7 +24,7 @@ Turning the cube upside down (around the front face) swaps:
 | 3 middle edge, guide's "left" | U' L' U L U F U' F' | D' R' D R D F D' F' | `insert_right` |
 | 4 yellow cross, line | F R U R' U' F' | F L D L' D' F' | `line` |
 | 4 yellow cross, L-shape | F U R U' R' F' | F D L D' L' F' | `l_shape` |
-| 5 yellow edges (Sune) | R U R' U R U2 R' | L D L' D L D2 L' | `sune` |
+| 5 yellow edges | R U R' U R U2 R' | L D L' D L D2 L' | `swap_yellow_edges` |
 | 6 yellow corners in place | U R U' L' U R' U' L | D L D' R' D L' D' R | `corner_cycle` |
 | 7 yellow corners twisted | R' D' R D | L' U' L U | `corner_twist` |
 
@@ -32,6 +32,19 @@ Because right and left swap:
 - The guide's **right** insert is our **left** insert (and the other way around).
 - Where the guide says to hold a piece on one side (left or right), we hold it on the other side.
   Front and back stay the same.
+- Example: for the yellow-cross L-shape, the guide holds the L at the **back and left**; we hold it at the
+  **back and right** (d8, d6). That's why the guide's L picture looks backwards (mirrored) compared to ours.
+  In code, `cross_shape` (stages.pl) counts any two neighboring yellow edges as `l_shape`, whichever way it points.
+- Example: for stage 5 (`swap_yellow_edges`), two matched yellow edges next to each other must be held at the **back and left**
+  (tested in Prolog: that's the only adjacent position where doing it once + a D turn finishes the stage).
+  The first version of the stage 5 note said "back and right" (left and right weren't swapped). Caught by testing.
+
+Turns of the yellow layer before or after an algorithm (the guide's extra U, e.g. "U R U R' U R U2 R'" for stage 5)
+are kept as a **separate step** here ("turn D until ..."), not inside the algorithm, because the right D turn
+(D, D', D2 or none) depends on the cube. The 7-move algorithm itself is the same.
+
+Names: algorithms use plain descriptive names (`swap_yellow_edges`, not cubers' nicknames like "Sune"),
+so they make sense to a beginner and to the LLM.
 
 Stage 1 and stage 2 are done with white on top in the guide too, so they need no flipping.
 Stage 2 uses the guide's R' D' R D exactly as written.

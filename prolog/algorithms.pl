@@ -44,8 +44,12 @@ algorithm(4, l_shape, [f, d, l, d_prime, l_prime, f_prime],
     'Yellow L-shape on D: turn D so the L uses the back and right stickers (d8, d6), then F D L D'' L'' F''. A dot needs the line algorithm first.').
 
 % Stage 5: yellow edges in place
-algorithm(5, sune, [l, d, l_prime, d, l, d2, l_prime],
-    'Swaps yellow edges around (L D L'' D L D2 L''). Turn D until two edges match their centers, hold them at back and right, do it, then turn D again. Opposite edges need it twice.').
+algorithm(5, swap_yellow_edges, [l, d, l_prime, d, l, d2, l_prime],
+    'Goal: each yellow edge''s side color matches the center above it. \c
+    Step 1: turn D until two yellow edges match. \c
+    Step 2: if the two matching edges are next to each other, spin the whole cube so they are behind you and on your left (back and left). \c
+    Then do L D L'' D L D2 L'' and turn D once. Done. \c
+    Step 3: if the two matching edges are across from each other, do L D L'' D L D2 L'' once. Then go back to step 1.').
 
 % Stage 6: yellow corners in place
 algorithm(6, corner_cycle, [d, l, d_prime, r_prime, d, l_prime, d_prime, r],
