@@ -39,4 +39,5 @@ Slide numbers are from **Week 5 Prolog.pdf**.
 | `atomic_list_concat/3` | algorithms.pl | Joins words: `[white, green]` with `'-'` gives `'white-green'`. | Piece names in feedback messages. |
 | `ensure_loaded/1` | stages.pl, algorithms.pl, verify.pl, test_cube.pl | Like `consult`, but loads a file only once. | Each file loads the one it depends on (stages.pl loads cube.pl, etc.). |
 | Quoted atoms `'white cross'`, `''` | stages.pl, algorithms.pl | Quotes allow spaces in an atom; `''` writes an apostrophe inside one. | Stage names, descriptions, and algorithm notes. |
+| `\c` inside quotes | algorithms.pl | Continues a quoted atom on the next line: skips the line break and the spaces after it. | Splitting long algorithm notes across lines so they're readable, while the LLM still gets one clean sentence. |
 | Failure-driven loop | test_cube.pl | Uses `fail` (p54) on purpose so Prolog backtracks through every test. | Running all tests with one query. A new *use* of a covered idea, not a new built-in. |
