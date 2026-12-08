@@ -53,8 +53,16 @@ algorithm(5, swap_yellow_edges, [l, d, l_prime, d, l, d2, l_prime],
 
 % Stage 6: yellow corners in place
 algorithm(6, corner_cycle, [d, l, d_prime, r_prime, d, l_prime, d_prime, r],
-    'Cycles three yellow corners and keeps the bottom-front-left corner where it is. Find a corner already in its spot, make it the front-left one (relabel faces), and repeat until all are in place.').
+    'Goal: each yellow corner is in its spot: it has yellow + the two side colors of its spot. Twists do not matter yet. \c
+    Step 1: if no corner is in its spot, do D L D'' R'' D L'' D'' R once from any side. Then one corner will be. \c
+    Step 2: spin the whole cube so the corner that is in its spot is at the bottom front left. \c
+    Step 3: do D L D'' R'' D L'' D'' R. It keeps that corner where it is and moves the other three. \c
+    Repeat step 3 (1 or 2 times) until all four corners are in their spots.').
 
 % Stage 7: yellow corners oriented
 algorithm(7, corner_twist, [l_prime, u_prime, l, u],
-    'Twists the bottom-front-left corner: repeat L'' U'' L U until yellow faces down (2 or 4 times). Then turn D to bring the next twisted corner there. The top layers look broken until the end.').
+    'Goal: every yellow corner has yellow facing down (the cube is solved). \c
+    Step 1: spin the whole cube so a twisted corner is at the bottom front left. Do not spin the cube again after this. \c
+    Step 2: repeat L'' U'' L U until that corner''s yellow faces down (2 or 4 times). The top layers will look broken; that is normal. \c
+    Step 3: turn only D to bring the next twisted corner to the bottom front left, and repeat step 2. \c
+    Step 4: when all yellow faces down, the top comes back. Turn D until the bottom row matches the centers.').

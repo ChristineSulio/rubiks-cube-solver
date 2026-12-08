@@ -35,9 +35,12 @@ Because right and left swap:
 - Example: for the yellow-cross L-shape, the guide holds the L at the **back and left**; we hold it at the
   **back and right** (d8, d6). That's why the guide's L picture looks backwards (mirrored) compared to ours.
   In code, `cross_shape` (stages.pl) counts any two neighboring yellow edges as `l_shape`, whichever way it points.
-- Example: for stage 5 (`swap_yellow_edges`), two matched yellow edges next to each other must be held at the **back and left**
-  (tested in Prolog: that's the only adjacent position where doing it once + a D turn finishes the stage).
-  The first version of the stage 5 note said "back and right" (left and right weren't swapped). Caught by testing.
+- Stage 5 (`swap_yellow_edges`) is held differently from the guide, because the extra turn comes at a different time:
+  - **Guide (yellow on top):** the two *wrong* edges go at the **front and right**, and the extra U comes **first**
+    ("U R U R' U R U2 R'"). Flipped to our orientation, that's: matching edges at **back and right**, D first, then the 7 moves.
+  - **This project:** matching edges at **back and left**, the 7 moves first, then **D**.
+  - Both work (tested in Prolog). The first version of our note mixed the two: the guide's back-and-right hold
+    with our D-after order, which doesn't work. Caught by testing; the note now says back and left.
 
 Turns of the yellow layer before or after an algorithm (the guide's extra U, e.g. "U R U R' U R U2 R'" for stage 5)
 are kept as a **separate step** here ("turn D until ..."), not inside the algorithm, because the right D turn
