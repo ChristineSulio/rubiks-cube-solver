@@ -106,6 +106,7 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
 ### Thu Dec 3: Learn the method + stage goals (now Sun Dec 6) (about 5–6 hrs)
 - [ ] **Learn the beginner method (~1.5–2 hrs)** with SolveTheCube (solvethecube.com), the guide this project's stages follow
   and the simulator. Solve it once with the guide open.
+  (Dec 8: did every stage by hand on a real cube; one slip in stage 7. Re-solve once start to finish.)
 - [ ] Write a short `docs/stages.md` in your own words. For each stage:
   - what "solved" looks like, in terms of specific stickers (use your sticker numbers)
   - which earlier stages must stay intact
@@ -122,13 +123,15 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
 ### Fri Dec 4: Diagnostics + algorithm knowledge (now Sun Dec 6) (about 5–6 hrs; the biggest grade item)
 - [x] Piece helpers: `edge_at/3` and `corner_at/3` ("where is the white-red edge, and which way is it facing?").
   (Done as one predicate, `find_piece/3` in stages.pl, for both edges and corners.)
-- [ ] `diagnose(Stage, State, Reasons)`: a readable list of the pieces that are wrong for a stage.
-- [ ] `prolog/algorithms.pl`:
+- [x] `diagnose(Stage, State, Reasons)`: a readable list of the pieces that are wrong for a stage. (In verify.pl.)
+- [x] `prolog/algorithms.pl`:
   - the algorithm library per stage (goes into the Level 2 prompt)
   - case recognition for each stage, e.g. yellow dot / L-shape / line / cross, plus that case's exact algorithm (used by the fallback)
-- [ ] `prolog/verify.pl`: `verify_stage` → `ok` or `fail(Reasons)`; "made progress" vs. "broke an earlier stage";
+  (Done Dec 8: library tested by hand and in Prolog; relabeling; `stage_case`; fallback solves a full 20-move scramble.)
+- [x] `prolog/verify.pl`: `verify_stage` → `ok` or `fail(Reasons)`; "made progress" vs. "broke an earlier stage";
   the **stage 7 exception**.
-- [ ] Test: case recognition on hand-built yellow-cross states; `diagnose` on a cube where you broke one cross edge.
+- [x] Test: case recognition on hand-built yellow-cross states; `diagnose` on a cube where you broke one cross edge.
+  (Done: line → cross; dot → L → cross; F breaks the cross → "white-green edge should be at [u8,f2] but is at [r4,f6]".)
 
 ### Sat Dec 5: Python + LLM, end to end (now Sun Dec 6, with skeletons) (about 5–6 hrs)
 - [ ] Get a free Gemini key from Google AI Studio into `.env` (README step 5).
