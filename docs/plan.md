@@ -104,22 +104,24 @@ Move the empty root `cube.pl` into a new `prolog/` folder. Walkthrough steps, ea
   `R U R' U'` ×6; a scramble followed by its reversed inverse.
 
 ### Thu Dec 3: Learn the method + stage goals (now Sun Dec 6) (about 5–6 hrs)
-- [ ] **Learn the beginner method (~1.5–2 hrs)** with a layer-by-layer guide (ruwix "beginner method" or the rubiks.com guide)
+- [ ] **Learn the beginner method (~1.5–2 hrs)** with SolveTheCube (solvethecube.com), the guide this project's stages follow
   and the simulator. Solve it once with the guide open.
 - [ ] Write a short `docs/stages.md` in your own words. For each stage:
   - what "solved" looks like, in terms of specific stickers (use your sticker numbers)
   - which earlier stages must stay intact
   - its algorithms (e.g. `F R U R' U' F'`, Sune `R U R' U R U2 R'`, the middle-layer inserts, `R' D' R D`)
   This is the spec for `stages.pl`/`algorithms.pl` and later becomes slide content.
-- [ ] `prolog/stages.pl`:
+- [x] `prolog/stages.pl`:
   - `stage_goal(Stage, State)` for all 7 stages (cumulative)
   - `current_stage(State, Stage)`: the first stage that isn't solved yet
   - `stage_progress(Stage, State, Progress)`: pieces solved for stages 1–3; ranked case for stages 4–7
-- [ ] Test on hand-built states: the solved cube (all stages pass); the solved cube + only top-layer algorithms
+- [x] Test on hand-built states: the solved cube (all stages pass); the solved cube + only top-layer algorithms
   (stages 1–3 pass, a later stage fails); a scramble (stage 1 fails).
+  (Done: solved → `done`; D → stage 5; yellow-cross algorithm → stage 4; R → stage 1.)
 
 ### Fri Dec 4: Diagnostics + algorithm knowledge (now Sun Dec 6) (about 5–6 hrs; the biggest grade item)
-- [ ] Piece helpers: `edge_at/3` and `corner_at/3` ("where is the white-red edge, and which way is it facing?").
+- [x] Piece helpers: `edge_at/3` and `corner_at/3` ("where is the white-red edge, and which way is it facing?").
+  (Done as one predicate, `find_piece/3` in stages.pl, for both edges and corners.)
 - [ ] `diagnose(Stage, State, Reasons)`: a readable list of the pieces that are wrong for a stage.
 - [ ] `prolog/algorithms.pl`:
   - the algorithm library per stage (goes into the Level 2 prompt)
